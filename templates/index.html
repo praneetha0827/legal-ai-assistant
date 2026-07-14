@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Legal & Tax Research Assistant</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:#060612;min-height:100vh;color:#e2e8f0;overflow-x:hidden;}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 20px 50px;}
+header{padding:32px 0 22px;display:flex;align-items:center;gap:14px;border-bottom:1px solid rgba(255,255,255,0.07);margin-bottom:30px;animation:fadeUp .7s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(99,70,210,0.5);}70%{box-shadow:0 0 0 10px rgba(99,70,210,0);}}
+@keyframes shimmer{0%{background-position:-400% 0;}100%{background-position:400% 0;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes popIn{from{opacity:0;transform:scale(.92);}to{opacity:1;transform:scale(1);}}
+.logo{width:50px;height:50px;background:linear-gradient(135deg,#6346d2,#3b82f6);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;animation:pulse 2.5s infinite;}
+.htext h1{font-size:1.5rem;font-weight:700;background:linear-gradient(120deg,#fff 30%,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.htext p{font-size:0.75rem;color:rgba(255,255,255,0.35);margin-top:2px;letter-spacing:.8px;}
+.badge{margin-left:auto;background:rgba(99,70,210,0.18);border:1px solid rgba(99,70,210,0.4);color:#a78bfa;padding:5px 13px;border-radius:20px;font-size:0.72rem;font-weight:600;letter-spacing:.5px;white-space:nowrap;}
+.glass{background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:26px;margin-bottom:18px;backdrop-filter:blur(24px);animation:fadeUp .6s ease;transition:border-color .3s;}
+.glass:hover{border-color:rgba(99,70,210,0.25);}
+.clabel{font-size:.68rem;font-weight:600;letter-spacing:1.8px;color:rgba(167,139,250,.65);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.clabel::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(99,70,210,.3),transparent);}
+.dropzone{border:2px dashed rgba(99,70,210,.35);border-radius:14px;padding:44px 24px;text-align:center;cursor:pointer;transition:all .35s cubic-bezier(.4,0,.2,1);background:rgba(99,70,210,.04);position:relative;overflow:hidden;}
+.dropzone::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(99,70,210,.06),rgba(59,130,246,.06));opacity:0;transition:opacity .3s;}
+.dropzone:hover{border-color:#6346d2;transform:translateY(-2px);}
+.dropzone:hover::after{opacity:1;}
+.dropzone.done{border-color:#22c55e;border-style:solid;background:rgba(34,197,94,.05);}
+.dicon{width:68px;height:68px;margin:0 auto 14px;background:rgba(99,70,210,.15);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;transition:transform .3s;}
+.dropzone:hover .dicon{transform:scale(1.08) rotate(6deg);}
+.dtitle{font-size:.95rem;font-weight:600;color:#e2e8f0;margin-bottom:5px;}
+.dsub{font-size:.8rem;color:rgba(255,255,255,.3);}
+input[type=file]{display:none;}
+.toast{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);border-radius:12px;padding:11px 15px;font-size:.83rem;color:#4ade80;margin-top:14px;display:none;align-items:center;gap:8px;animation:popIn .35s ease;}
+.toast.on{display:flex;}
+.tabs{display:flex;gap:8px;margin-bottom:18px;}
+.tab{flex:1;padding:11px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);color:rgba(255,255,255,.4);cursor:pointer;font-size:.85rem;font-weight:500;transition:all .3s;text-align:center;}
+.tab:hover{background:rgba(99,70,210,.1);color:rgba(255,255,255,.7);}
+.tab.on{background:linear-gradient(135deg,rgba(99,70,210,.28),rgba(59,130,246,.18));border-color:rgba(99,70,210,.55);color:#fff;box-shadow:0 4px 18px rgba(99,70,210,.18);}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}
+.pill{padding:7px 14px;border-radius:30px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:rgba(190,170,255,.8);font-size:.78rem;cursor:pointer;transition:all .3s;}
+.pill:hover{background:rgba(99,70,210,.25);border-color:rgba(99,70,210,.5);color:#fff;transform:translateY(-2px);}
+.irow{display:flex;gap:9px;}
+.qinput{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:13px;padding:13px 16px;color:#e2e8f0;font-size:.9rem;font-family:'Inter',sans-serif;outline:none;transition:all .3s;}
+.qinput:focus{border-color:rgba(99,70,210,.6);background:rgba(99,70,210,.07);box-shadow:0 0 0 3px rgba(99,70,210,.1);}
+.qinput::placeholder{color:rgba(255,255,255,.22);}
+.abtn,.gbtn{padding:13px 22px;background:linear-gradient(135deg,#6346d2,#3b82f6);border:none;border-radius:13px;color:#fff;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s;box-shadow:0 4px 18px rgba(99,70,210,.35);font-family:'Inter',sans-serif;display:flex;align-items:center;gap:7px;}
+.abtn:hover,.gbtn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(99,70,210,.45);}
+.abox{margin-top:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:15px;padding:20px;line-height:1.85;font-size:.88rem;color:#cbd5e1;display:none;white-space:pre-wrap;}
+.abox.on{display:block;animation:popIn .4s ease;}
+.abox.loading{background:linear-gradient(90deg,rgba(255,255,255,.03) 25%,rgba(99,70,210,.09) 50%,rgba(255,255,255,.03) 75%);background-size:400% 100%;animation:shimmer 1.6s infinite;color:#a78bfa;font-style:italic;}
+.cbox{margin-top:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:15px;padding:20px;line-height:1.9;font-size:.86rem;color:#cbd5e1;display:none;white-space:pre-wrap;}
+.cbox.on{display:block;animation:popIn .4s ease;}
+.spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+.foot{text-align:center;font-size:.72rem;color:rgba(255,255,255,.18);margin-top:28px;letter-spacing:.5px;}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="logo">⚖️</div>
+    <div class="htext">
+      <h1>AI Legal & Tax Research Assistant</h1>
+      <p>POWERED BY LLAMA 3.3 · LAW + COMPLIANCE + RAG</p>
+    </div>
+    <div class="badge">✦ AI ACTIVE</div>
+  </header>
+
+  <div class="glass">
+    <div class="clabel">Upload Document</div>
+    <div class="dropzone" id="dz" onclick="document.getElementById('fi').click()">
+      <div class="dicon" id="dicon">📂</div>
+      <div class="dtitle" id="dtitle">Drop your PDF here or click to browse</div>
+      <div class="dsub" id="dsub">Legal · Tax · Compliance · Audit documents</div>
+    </div>
+    <input type="file" id="fi" accept=".pdf" onchange="doUpload(this)">
+    <div class="toast" id="toast"><span id="tmsg"></span></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" id="t1" onclick="switchTab('qa')">💬 Ask Questions</div>
+    <div class="tab" id="t2" onclick="switchTab('cl')">✅ Compliance Checklist</div>
+  </div>
+
+  <div id="qasec">
+    <div class="glass">
+      <div class="clabel">Ask About the Document</div>
+      <div class="pills">
+        <span class="pill" onclick="setQ('What is the main purpose of this document?')">📋 Main purpose</span>
+        <span class="pill" onclick="setQ('What are the key compliance requirements?')">⚖️ Compliance</span>
+        <span class="pill" onclick="setQ('What are the penalties or risks mentioned?')">⚠️ Penalties</span>
+        <span class="pill" onclick="setQ('Summarize this document in simple terms')">📝 Summary</span>
+        <span class="pill" onclick="setQ('What deadlines are mentioned?')">📅 Deadlines</span>
+      </div>
+      <div class="irow">
+        <input class="qinput" id="qi" type="text" placeholder="Ask anything about the document..." onkeypress="if(event.key==='Enter')doAsk()">
+        <button class="abtn" id="ab" onclick="doAsk()">Ask →</button>
+      </div>
+      <div class="abox" id="ab2"></div>
+    </div>
+  </div>
+
+  <div id="clsec" style="display:none">
+    <div class="glass">
+      <div class="clabel">Compliance Checklist Generator</div>
+      <p style="font-size:.83rem;color:rgba(255,255,255,.35);margin-bottom:16px;">Generate a prioritized action checklist from your uploaded document instantly.</p>
+      <button class="gbtn" id="gb" onclick="doChecklist()">⚡ Generate Checklist</button>
+      <div class="cbox" id="cb"></div>
+    </div>
+  </div>
+
+  <div class="foot">AI Research Support · Not a substitute for professional legal advice</div>
+</div>
+
+<script>
+const C=document.getElementById('bg'),X=C.getContext('2d');
+let W,H,stars=[];
+function resize(){W=C.width=window.innerWidth;H=C.height=window.innerHeight;}
+function mkStars(){
+  stars=[];
+  for(let i=0;i<140;i++){
+    stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,a:Math.random(),da:(Math.random()-.5)*.008,vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12});
+  }
+}
+function drawHex(cx,cy,sz,alpha){
+  X.beginPath();
+  for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/6;X.lineTo(cx+sz*Math.cos(a),cy+sz*Math.sin(a));}
+  X.closePath();X.strokeStyle=`rgba(99,70,210,${alpha})`;X.lineWidth=.5;X.stroke();
+}
+let t=0;
+function frame(){
+  X.clearRect(0,0,W,H);
+  X.fillStyle='#060612';X.fillRect(0,0,W,H);
+  t+=.004;
+  for(let i=0;i<3;i++){
+    const hx=W*.15+Math.sin(t+i)*30,hy=H*.3+Math.cos(t*.7+i)*20;
+    for(let s=1;s<=4;s++)drawHex(hx,hy,s*22,.04+.03*(4-s));
+  }
+  for(let i=0;i<3;i++){
+    const hx=W*.82+Math.cos(t*.8+i)*25,hy=H*.6+Math.sin(t*.6+i)*25;
+    for(let s=1;s<=4;s++)drawHex(hx,hy,s*18,.035+.02*(4-s));
+  }
+  stars.forEach((s,i)=>{
+    s.x+=s.vx;s.y+=s.vy;s.a+=s.da;
+    if(s.a<0||s.a>1)s.da*=-1;
+    if(s.x<0)s.x=W;if(s.x>W)s.x=0;
+    if(s.y<0)s.y=H;if(s.y>H)s.y=0;
+    X.beginPath();X.arc(s.x,s.y,s.r,0,Math.PI*2);
+    X.fillStyle=`rgba(180,160,255,${s.a*.85})`;X.fill();
+    for(let j=i+1;j<stars.length;j++){
+      const dx=stars[j].x-s.x,dy=stars[j].y-s.y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<100){X.beginPath();X.moveTo(s.x,s.y);X.lineTo(stars[j].x,stars[j].y);X.strokeStyle=`rgba(99,70,210,${(1-d/100)*.12})`;X.lineWidth=.4;X.stroke();}
+    }
+  });
+  const gx=W/2+Math.sin(t*.5)*60,gy=H*.5+Math.cos(t*.4)*40;
+  const g=X.createRadialGradient(gx,gy,0,gx,gy,W*.4);
+  g.addColorStop(0,'rgba(99,70,210,0.04)');g.addColorStop(1,'transparent');
+  X.fillStyle=g;X.fillRect(0,0,W,H);
+  requestAnimationFrame(frame);
+}
+resize();mkStars();frame();
+window.addEventListener('resize',()=>{resize();mkStars();});
+
+function switchTab(t){
+  document.getElementById('qasec').style.display=t==='qa'?'block':'none';
+  document.getElementById('clsec').style.display=t==='cl'?'block':'none';
+  document.getElementById('t1').className='tab'+(t==='qa'?' on':'');
+  document.getElementById('t2').className='tab'+(t==='cl'?' on':'');
+}
+function setQ(q){document.getElementById('qi').value=q;document.getElementById('qi').focus();}
+function showToast(m){document.getElementById('tmsg').textContent=m;document.getElementById('toast').className='toast on';}
+
+async function doUpload(inp){
+  const f=inp.files[0];if(!f)return;
+  const fd=new FormData();fd.append('file',f);
+  showToast('⏳ Reading your document...');
+  const r=await fetch('/upload',{method:'POST',body:fd});
+  const d=await r.json();
+  if(d.success){
+    document.getElementById('dz').classList.add('done');
+    document.getElementById('dicon').textContent='✅';
+    document.getElementById('dtitle').textContent=d.filename;
+    document.getElementById('dsub').textContent=d.pages+' pages extracted successfully';
+    showToast('✅ Ready! '+d.pages+' pages loaded. Ask your questions below.');
+  } else showToast('❌ '+d.error);
+}
+
+async function doAsk(){
+  const q=document.getElementById('qi').value.trim();if(!q)return;
+  const b=document.getElementById('ab2');
+  b.className='abox on loading';b.textContent='🤔 Analyzing document...';
+  document.getElementById('ab').innerHTML='<span class="spin"></span>';
+  const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+  const d=await r.json();
+  b.className='abox on';b.textContent=d.answer||d.error;
+  document.getElementById('ab').textContent='Ask →';
+}
+
+async function doChecklist(){
+  const o=document.getElementById('cb');
+  o.className='cbox on loading';o.textContent='⏳ Generating checklist...';
+  document.getElementById('gb').innerHTML='<span class="spin"></span> Generating...';
+  const r=await fetch('/checklist',{method:'POST'});
+  const d=await r.json();
+  o.className='cbox on';o.textContent=d.checklist||d.error;
+  document.getElementById('gb').innerHTML='⚡ Generate Checklist';
+}
+</script>
+</body>
+</html>
